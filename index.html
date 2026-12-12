@@ -163,19 +163,19 @@ tr{transition:background .2s}tbody tr:hover td,tr:hover td{background:var(--prs)
 @keyframes slideIn{from{opacity:0;transform:translateX(20px)}}
 /* chat */
 .chat{display:grid;grid-template-columns:260px 1fr;height:calc(100vh - 140px);min-height:420px;background:var(--sf);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
-.clist{border-left:1px solid var(--bd);overflow-y:auto;background:var(--sf2)}
+.clist{min-height:0;border-left:1px solid var(--bd);overflow-y:auto;background:var(--sf2)}
 .cit{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--bd);transition:background .2s}.cit:hover{background:var(--prs)}.cit.on{background:var(--prs);box-shadow:inset -3px 0 0 var(--pr)}
 .cit b{display:block;font-size:13.5px}.cit small{color:var(--mu);font-size:11.5px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}.cit .bdg{margin-inline-start:auto}
-.cthread{display:flex;flex-direction:column;min-width:0}
+.cthread{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
 .chead{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px;font-weight:800}
-.cmsgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(600px 300px at 50% 0,var(--prs),transparent)}
+.cmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:6px;background:radial-gradient(600px 300px at 50% 0,var(--prs),transparent)}
 .msg{max-width:72%;padding:8px 12px;border-radius:16px;background:var(--sf2);border:1px solid var(--bd);align-self:flex-start;animation:pop .3s;white-space:pre-wrap;word-break:break-word}
 .msg.me{align-self:flex-end;background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;border-color:transparent;border-bottom-left-radius:4px}
 .msg:not(.me){border-bottom-right-radius:4px}
 .msg small{display:block;font-size:10.5px;opacity:.7;margin-top:2px}.msg .fr{font-size:11px;font-weight:800;color:var(--pr);display:block}
 .cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--bd)}.cform textarea{flex:1;min-height:42px;height:42px;max-height:120px}
 .cday{align-self:center;font-size:11px;color:var(--mu);background:var(--sf);border:1px solid var(--bd);border-radius:99px;padding:1px 10px;margin:6px 0}
-@media(max-width:760px){.chat{grid-template-columns:1fr;height:auto}.clist{max-height:200px;border-left:0;border-bottom:1px solid var(--bd)}.cmsgs{height:50vh}}
+@media(max-width:760px){.chat{grid-template-columns:1fr;height:auto}.clist{max-height:200px;border-left:0;border-bottom:1px solid var(--bd)}.cmsgs{height:55vh;flex:none}}
 /* AI */
 #aiFab{position:fixed;left:20px;bottom:20px;z-index:60;width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:conic-gradient(from 0deg,#7c3aed,#db2777,#3b82f6,#7c3aed);box-shadow:0 12px 30px rgba(124,58,237,.45);display:flex;align-items:center;justify-content:center;animation:spinb 6s linear infinite;transition:transform .25s}
 #aiFab:hover{transform:scale(1.08)}#aiFab svg{width:26px;height:26px;animation:spinb 6s linear infinite reverse}
@@ -640,7 +640,7 @@ V.chat=function(){if(peers().indexOf(CH)<0)CH='all';return'<div class="chat"><di
 function chatList(){return peers().map(function(p){var l=msgsWith(p),last=l[l.length-1],u=p==CH?0:unread(p);return'<div class="cit '+(p==CH?'on':'')+'" onclick="CH=\''+p+'\';chatThread(1)">'+av(p,'',p=='all'||p=='admin'?'':liveState(p).c)+'<div style="min-width:0"><b>'+h(en(p))+'</b><small>'+(last?h((last.f==U.id?'انت: ':'')+last.x):(p=='all'?'رسايل للفريق كله':RL[role(p)]))+'</small></div>'+bdg(u)+'</div>'}).join('')}
 function chatThread(scroll){if(page!='chat'||!$('cmsgs'))return;setSeen(CH);var l=msgsWith(CH),box2=$('cmsgs'),atEnd=box2.scrollHeight-box2.scrollTop-box2.clientHeight<80,ld='';
  $('chead').innerHTML=av(CH)+'<div><div>'+h(en(CH))+'</div><small class="n" style="margin:0">'+(CH=='all'?'كل الفريق بيشوف الرسايل دي':CH=='admin'?'المدير':h(liveState(CH).x))+'</small></div>'+(isAdm()&&l.length?'<button class="btn sm r" style="margin-inline-start:auto" title="مسح المحادثة" onclick="chatClear()">'+ic('trash')+' مسح المحادثة</button>':'');
- box2.innerHTML=l.map(function(m){var k=dKey(m.at),sep=k!=ld?'<div class="cday">'+new Date(m.at).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div>':'';ld=k;return sep+'<div class="msg'+(m.f==U.id?' me':'')+'">'+(CH=='all'&&m.f!=U.id?'<span class="fr">'+h(en(m.f))+'</span>':'')+h(m.x)+(isAdm()&&m.to=='admin'&&String(m.x).indexOf(SALQ)==0?'<div><button class="btn p sm" style="margin-top:6px" onclick="salSend(\''+m.f+'\',\''+String(m.x).slice(SALQ.length,SALQ.length+7)+'\')">ابعتله مرتبه</button> <button class="btn r sm" style="margin-top:6px" onclick="salNo(\''+m.f+'\',\''+String(m.x).slice(SALQ.length,SALQ.length+7)+'\')">رفض</button> <button class="btn sm" style="margin-top:6px" onclick="salDel(\''+m.id+'\')">مسح الطلب</button></div>':'')+'<small>'+hmS(m.at)+'</small></div>'}).join('')||empty('💬','ابدأ المحادثة');
+ var hh=l.map(function(m){var k=dKey(m.at),sep=k!=ld?'<div class="cday">'+new Date(m.at).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})+'</div>':'';ld=k;return sep+'<div class="msg'+(m.f==U.id?' me':'')+'">'+(CH=='all'&&m.f!=U.id?'<span class="fr">'+h(en(m.f))+'</span>':'')+h(m.x)+(isAdm()&&m.to=='admin'&&String(m.x).indexOf(SALQ)==0?'<div><button class="btn p sm" style="margin-top:6px" onclick="salSend(\''+m.f+'\',\''+String(m.x).slice(SALQ.length,SALQ.length+7)+'\')">ابعتله مرتبه</button> <button class="btn r sm" style="margin-top:6px" onclick="salNo(\''+m.f+'\',\''+String(m.x).slice(SALQ.length,SALQ.length+7)+'\')">رفض</button> <button class="btn sm" style="margin-top:6px" onclick="salDel(\''+m.id+'\')">مسح الطلب</button></div>':'')+'<small>'+hmS(m.at)+'</small></div>'}).join('')||empty('💬','ابدأ المحادثة');if(box2._h!==hh||box2._ch!==CH){box2.innerHTML=hh;box2._h=hh;box2._ch=CH}else if(!scroll)atEnd=false;
  $('clist').innerHTML=chatList();$('snav').innerHTML=navHtml();if(scroll||atEnd)box2.scrollTop=box2.scrollHeight}
 function chatAfter(){chatThread(1);var i=$('cin');if(i&&!isMob())i.focus()}
 function chatSend(){var i=$('cin');if(!i||!i.value.trim())return false;sendMsg(CH,i.value);i.value='';chatThread(1);return false}
